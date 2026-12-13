@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-script: 'Caveat', cursive;
+  --font-mono: 'JetBrains Mono', monospace;
+  --color-obsidian: #050507;
+  --color-charcoal: #101014;
+  --color-surface: #14141B;
+  --color-crimson: #FF1838;
+  --color-crimson-hover: #E01130;
+  --color-crimson-soft: #FF5368;
+  --color-ivory: #F5F3F3;
+  --color-ash: #A5A1A5;
+}
+
+@layer base {
+  html {
+    background-color: #050507;
+    color: #F5F3F3;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #050507;
+    color: #F5F3F3;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature WALTIER Crimson Glows */
+.glow-crimson {
+  box-shadow: 0 0 28px rgba(255, 24, 56, 0.42), 0 4px 16px rgba(255, 24, 56, 0.25);
+}
+
+.glow-crimson:hover {
+  box-shadow: 0 0 40px rgba(255, 24, 56, 0.62), 0 6px 24px rgba(255, 24, 56, 0.35);
+}
+
+.glow-crimson-subtle {
+  box-shadow: 0 0 18px rgba(255, 24, 56, 0.22);
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, rgba(22, 16, 20, 0.78) 0%, rgba(12, 10, 14, 0.88) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.glass-nav {
+  background: rgba(5, 5, 7, 0.76);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Smooth keyframes */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideLeft {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes floatEmber {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+  20% { opacity: 0.75; }
+  80% { opacity: 0.4; }
+  100% { transform: translateY(-90px) translateX(18px) scale(0.4); opacity: 0; }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slideLeft {
+  animation: slideLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ember-dot {
+  animation: floatEmber 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember-dot, .animate-fadeIn, .animate-slideLeft {
+    animation: none !important;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #050507;
+}
+::-webkit-scrollbar-thumb {
+  background: #23232F;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FF1838;
+}
