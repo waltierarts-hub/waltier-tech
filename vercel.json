@@ -6,6 +6,6 @@
   "installCommand": "npm install",
   "regions": ["bom1"],
   "env": {
-    "VITE_API_BASE": "@waltier_api_base"
+    "VITE_API_BASE": "https://waltier-backend.onrender.com"
   }
 }
