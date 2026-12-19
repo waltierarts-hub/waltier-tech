@@ -1123,9 +1123,8 @@ app.post('/api/razorpay/verify', authMiddleware, async (req: any, res: any) => {
     }
 
     const paymentMethod = orderDetails.paymentMethod || 'razorpay';
-    const numRand = Math.floor(100000 + Math.random() * 900000);
-    const id = `WLT-${numRand}`;
-    const orderNumber = `WLT-${numRand}`;
+    const id = crypto.randomUUID();
+    const orderNumber = `WLT-${Math.floor(100000 + Math.random() * 900000)}`;
     const now = new Date().toISOString();
     const orderStatus = paymentMethod === 'cod' ? 'Processing' : 'Printing & Packed';
     const shiprocketAwb = 'SRWLT' + Math.floor(10000000 + Math.random() * 90000000);
@@ -1359,9 +1358,17 @@ async function startServer() {
   // In PostgreSQL mode, ensure all tables (incl. cart_items, wishlist, orders, newsletter) exist
   // before accepting requests. In file (db.json) mode this is a no-op.
   if (process.env.DATABASE_URL) {
-    const initialized = await initDb();
-    if (initialized) {
-      console.log('[db] PostgreSQL tables initialized & seeded');
+    try {
+      const initialized = await initDb();
+      if (initialized) {
+        console.log('[db] PostgreSQL tables initialized & seeded');
+      } else {
+        console.log('[db] PostgreSQL connected; tables already exist');
+      }
+    } catch (err) {
+      // Seed conflicts (pre-existing tables from a prior session) are non-fatal;
+      // start serving anyway — storage layer handles missing tables per-request.
+      console.error('[db] init/seed skipped:', err instanceof Error ? err.message : err);
     }
   }
 

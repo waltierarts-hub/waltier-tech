@@ -1,8 +1,11 @@
 import { Pool } from 'pg';
 import bcrypt from 'bcryptjs';
+import { randomUUID } from 'crypto';
 import { SAMPLE_PRODUCTS, SAMPLE_REVIEWS, SAMPLE_COUPONS } from './src/data/mockData';
 
 const DATABASE_URL = process.env.DATABASE_URL;
+
+const uuid = () => randomUUID();
 
 // Pool is only created when DATABASE_URL is configured; pg connects lazily on first query.
 export const pool = DATABASE_URL ? new Pool({
@@ -33,37 +36,44 @@ async function requirePool() {
 
 /* ========================================================================
    Schema initialization & seeding (PostgreSQL only)
+   Aligned with the Supabase schema: id columns are uuid, app generates UUIDs.
    ======================================================================== */
 
 const TABLES = [
   `CREATE TABLE IF NOT EXISTS users (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
+    id uuid PRIMARY KEY,
+    full_name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
-    password TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'customer',
+    password_hash TEXT NOT NULL,
     phone TEXT,
+    role TEXT NOT NULL DEFAULT 'customer',
+    email_verified BOOLEAN NOT NULL DEFAULT FALSE,
     addresses JSONB NOT NULL DEFAULT '[]',
     gst_number TEXT,
-    email_verified BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
   )`,
   `CREATE TABLE IF NOT EXISTS email_verification_tokens (
     id SERIAL PRIMARY KEY,
-    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     token TEXT NOT NULL,
     expires_at TIMESTAMP NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
   )`,
   `CREATE TABLE IF NOT EXISTS password_reset_tokens (
     id SERIAL PRIMARY KEY,
-    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     token TEXT NOT NULL,
     expires_at TIMESTAMP NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
   )`,
+  `CREATE TABLE IF NOT EXISTS newsletter (
+    id uuid PRIMARY KEY,
+    email TEXT UNIQUE NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+  )`,
   `CREATE TABLE IF NOT EXISTS products (
-    id TEXT PRIMARY KEY,
+    id uuid PRIMARY KEY,
     name TEXT NOT NULL,
     category TEXT NOT NULL,
     anime TEXT NOT NULL,
@@ -85,8 +95,8 @@ const TABLES = [
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
   )`,
   `CREATE TABLE IF NOT EXISTS cart_items (
-    id SERIAL PRIMARY KEY,
-    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id uuid PRIMARY KEY,
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     cart_item_id TEXT NOT NULL,
     product_id TEXT NOT NULL,
     name TEXT NOT NULL,
@@ -102,16 +112,16 @@ const TABLES = [
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
   )`,
   `CREATE TABLE IF NOT EXISTS wishlist (
-    id SERIAL PRIMARY KEY,
-    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id uuid PRIMARY KEY,
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     product_id TEXT NOT NULL,
     added_at TIMESTAMP NOT NULL DEFAULT NOW(),
     UNIQUE (user_id, product_id)
   )`,
   `CREATE TABLE IF NOT EXISTS orders (
-    id TEXT PRIMARY KEY,
+    id uuid PRIMARY KEY,
     order_number TEXT,
-    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    user_id uuid REFERENCES users(id) ON DELETE SET NULL,
     customer_name TEXT NOT NULL,
     email TEXT NOT NULL,
     phone TEXT,
@@ -127,11 +137,6 @@ const TABLES = [
     shiprocket_awb TEXT,
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
   )`,
-  `CREATE TABLE IF NOT EXISTS newsletter (
-    id SERIAL PRIMARY KEY,
-    email TEXT UNIQUE NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT NOW()
-  )`,
   `CREATE TABLE IF NOT EXISTS coupons (
     code TEXT PRIMARY KEY,
     discount_percent INTEGER NOT NULL DEFAULT 0,
@@ -139,8 +144,8 @@ const TABLES = [
     description TEXT
   )`,
   `CREATE TABLE IF NOT EXISTS reviews (
-    id TEXT PRIMARY KEY,
-    product_id TEXT,
+    id uuid PRIMARY KEY,
+    product_id uuid NOT NULL REFERENCES products(id) ON DELETE CASCADE,
     customer_name TEXT NOT NULL,
     rating NUMERIC NOT NULL DEFAULT 0,
     comment TEXT NOT NULL,
@@ -150,24 +155,36 @@ const TABLES = [
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
   )`,
   `CREATE TABLE IF NOT EXISTS settings (
-    key TEXT PRIMARY KEY,
+    id uuid PRIMARY KEY,
+    key TEXT UNIQUE NOT NULL,
     value TEXT NOT NULL
   )`,
 ];
 
 const ALTER_COLUMNS = [
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS full_name TEXT`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS addresses JSONB NOT NULL DEFAULT '[]'`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS gst_number TEXT`,
-  `ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE`,
   `ALTER TABLE products ADD COLUMN IF NOT EXISTS stock_quantity INTEGER NOT NULL DEFAULT 0`,
+];
+
+// Backfill new columns from old ones so pre-existing rows keep working.
+const BACKFILL_COLUMNS = [
+  `UPDATE users SET full_name = COALESCE(full_name, name) WHERE full_name IS NULL`,
+  `UPDATE users SET password_hash = COALESCE(password_hash, password) WHERE password_hash IS NULL`,
 ];
 
 async function initTables() {
   const p = await requirePool();
   for (const sql of TABLES) {
-    await p.query(sql);
+    try { await p.query(sql); } catch {}
   }
   for (const sql of ALTER_COLUMNS) {
-    await p.query(sql);
+    try { await p.query(sql); } catch {}
+  }
+  for (const sql of BACKFILL_COLUMNS) {
+    try { await p.query(sql); } catch {}
   }
 }
 
@@ -177,15 +194,17 @@ async function seedIfEmpty() {
   const { rows: existingUsers } = await p.query('SELECT id FROM users LIMIT 1');
   if (existingUsers.length === 0) {
     const now = new Date().toISOString();
+    const adminId = uuid();
+    const customerId = uuid();
     const adminPw = await bcrypt.hash('admin123', 10);
     const customerPw = await bcrypt.hash('customer123', 10);
     await p.query(
-      `INSERT INTO users (id, name, email, password, role, phone, addresses, created_at)
+      `INSERT INTO users (id, full_name, email, password_hash, role, phone, addresses, created_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8), ($9,$10,$11,$12,$13,$14,$15,$16)`,
       [
-        'uid_admin_001', 'WALTIER Studio Admin', 'admin@waltier.in', adminPw, 'admin',
+        adminId, 'WALTIER Studio Admin', 'admin@waltier.in', adminPw, 'admin',
         '+91 98765 43210', JSON.stringify([{ id: 'addr_1', street: '42, Indiranagar 100 Feet Road', city: 'Bengaluru', state: 'Karnataka', pincode: '560038', country: 'India', isDefault: true }]), now,
-        'uid_customer_001', 'Aarav Kulkarni', 'aarav@example.com', customerPw, 'customer',
+        customerId, 'Aarav Kulkarni', 'aarav@example.com', customerPw, 'customer',
         '+91 98765 43210', JSON.stringify([{ id: 'addr_1', street: '42, Indiranagar 100 Feet Road', city: 'Bengaluru', state: 'Karnataka', pincode: '560038', country: 'India', isDefault: true }]), now,
       ]
     );
@@ -202,14 +221,17 @@ async function seedIfEmpty() {
   }
 
   const { rows: existingProducts } = await p.query('SELECT id FROM products LIMIT 1');
+  let firstProductId: string | null = null;
   if (existingProducts.length === 0) {
     for (const product of SAMPLE_PRODUCTS) {
+      const productId = uuid();
+      if (!firstProductId) firstProductId = productId;
       await p.query(
         `INSERT INTO products
          (id, name, category, anime, price, original_price, rating, reviews_count, images, description, features, in_stock, is_bestseller, is_featured, tags, sizes, finishes, frames, created_at)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
         [
-          product.id, product.name, product.category, product.anime, product.price, product.originalPrice,
+          productId, product.name, product.category, product.anime, product.price, product.originalPrice,
           product.rating, product.reviewsCount, JSON.stringify(product.images), product.description,
           JSON.stringify(product.features), product.inStock, !!product.isBestseller, !!product.isFeatured,
           JSON.stringify(product.tags), JSON.stringify(product.sizes),
@@ -218,22 +240,25 @@ async function seedIfEmpty() {
         ]
       );
     }
+  } else {
+    const { rows } = await p.query('SELECT id FROM products LIMIT 1');
+    firstProductId = rows[0]?.id ?? null;
   }
 
   const { rows: existingReviews } = await p.query('SELECT id FROM reviews LIMIT 1');
-  if (existingReviews.length === 0) {
+  if (existingReviews.length === 0 && firstProductId) {
     for (const r of SAMPLE_REVIEWS) {
       await p.query(
         `INSERT INTO reviews (id, product_id, customer_name, rating, comment, date, verified, anime_title, created_at)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-        [r.id, null, r.customerName, r.rating, r.comment, r.date, r.verified, r.animeTitle || '', new Date().toISOString()]
+        [uuid(), firstProductId, r.customerName, r.rating, r.comment, r.date, r.verified, r.animeTitle || '', new Date().toISOString()]
       );
     }
   }
 
   const { rows: existingSettings } = await p.query("SELECT key FROM settings WHERE key='free_shipping_threshold' LIMIT 1");
   if (existingSettings.length === 0) {
-    await p.query("INSERT INTO settings (key, value) VALUES ($1,$2)", ['free_shipping_threshold', '599']);
+    await p.query("INSERT INTO settings (id, key, value) VALUES ($1,$2,$3)", [uuid(), 'free_shipping_threshold', '599']);
   }
 }
 

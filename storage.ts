@@ -2,12 +2,15 @@ import path from 'path';
 import fs from 'fs';
 import bcrypt from 'bcryptjs';
 import { Pool } from 'pg';
+import { randomUUID } from 'crypto';
 import dotenv from 'dotenv';
 import { SAMPLE_PRODUCTS, SAMPLE_REVIEWS, SAMPLE_COUPONS } from './src/data/mockData';
 
 dotenv.config();
 
 const DATABASE_URL = process.env.DATABASE_URL;
+
+const uuid = () => randomUUID();
 
 export type CartItem = {
   cartItemId: string;
@@ -258,9 +261,9 @@ function rowToOrder(row: any): Order {
 function rowToUser(row: any): DbUser {
   return {
     id: row.id,
-    name: row.name,
+    name: row.full_name ?? row.name,
     email: row.email,
-    password: row.password,
+    password: row.password_hash ?? row.password,
     role: row.role,
     phone: row.phone || '',
     addresses: jsonField(row.addresses) ?? [],
@@ -301,11 +304,11 @@ export class PgStorage implements Storage {
   }
 
   async createUser(user: Omit<DbUser, 'password'> & { password: string }) {
-    const id = 'uid_' + Math.random().toString(36).substring(2, 10);
+    const id = uuid();
     const hashed = await bcrypt.hash(user.password, 10);
     const now = new Date().toISOString();
     await this.query(
-      `INSERT INTO users (id, name, email, password, role, phone, addresses, created_at)
+      `INSERT INTO users (id, full_name, email, password_hash, role, phone, addresses, created_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
       [id, user.name, user.email, hashed, user.role, user.phone, JSON.stringify(user.addresses), now]
     );
@@ -354,10 +357,11 @@ export class PgStorage implements Storage {
     for (const item of items) {
       await this.query(
         `INSERT INTO cart_items
-         (user_id, cart_item_id, product_id, name, image, price, size, finish, frame, quantity, is_custom, custom_image_url, created_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+         (id, user_id, cart_item_id, product_id, name, image, price, size, finish, frame, quantity, is_custom, custom_image_url, created_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
         [
-          userId, item.cartItemId, item.productId, item.name, item.image, item.price,
+          uuid(),
+        userId, item.cartItemId, item.productId, item.name, item.image, item.price,
           item.size, item.finish, item.frame || null, item.quantity, !!item.isCustom,
           item.customImageUrl || null, new Date().toISOString(),
         ]
@@ -371,8 +375,8 @@ export class PgStorage implements Storage {
     // so concurrent adds never overwrite each other.
     await this.query(
       `INSERT INTO cart_items
-       (user_id, cart_item_id, product_id, name, image, price, size, finish, frame, quantity, is_custom, custom_image_url, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+       (id, user_id, cart_item_id, product_id, name, image, price, size, finish, frame, quantity, is_custom, custom_image_url, created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
        ON CONFLICT (user_id, cart_item_id) DO UPDATE
        SET quantity = cart_items.quantity + EXCLUDED.quantity,
            name = EXCLUDED.name,
@@ -401,8 +405,8 @@ export class PgStorage implements Storage {
     await this.query('DELETE FROM wishlist WHERE user_id = $1', [userId]);
     for (const pid of productIds) {
       await this.query(
-        'INSERT INTO wishlist (user_id, product_id, added_at) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',
-        [userId, pid, new Date().toISOString()]
+        'INSERT INTO wishlist (id, user_id, product_id, added_at) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING',
+        [uuid(), userId, pid, new Date().toISOString()]
       );
     }
     return this.getWishlist(userId);
@@ -434,9 +438,8 @@ export class PgStorage implements Storage {
   }
 
   async createOrder(order: Omit<Order, 'id' | 'orderNumber' | 'createdAt'> & { paymentMethod?: string }) {
-    const numRand = Math.floor(100000 + Math.random() * 900000);
-    const id = `WLT-${numRand}`;
-    const orderNumber = `WLT-${numRand}`;
+    const id = uuid();
+    const orderNumber = `WLT-${Math.floor(100000 + Math.random() * 900000)}`;
     const now = new Date().toISOString();
     const paymentMethod: Order['paymentMethod'] = order.paymentMethod || 'razorpay';
     const orderStatus: Order['orderStatus'] = paymentMethod === 'cod' ? 'Processing' : 'Printing & Packed';
@@ -519,7 +522,7 @@ export class PgStorage implements Storage {
   }
 
   async createReview(review: { productId: string; customerName: string; rating: number; comment: string; animeTitle?: string }) {
-    const id = 'rev_' + Math.random().toString(36).substring(2, 10);
+    const id = uuid();
     const now = new Date().toISOString();
     await this.query(
       `INSERT INTO reviews (id, product_id, customer_name, rating, comment, date, verified, anime_title, created_at)
@@ -538,7 +541,7 @@ export class PgStorage implements Storage {
       return { success: false, message: 'Enter a valid email address' };
     }
     try {
-      await this.query('INSERT INTO newsletter (email, created_at) VALUES ($1, $2) ON CONFLICT DO NOTHING', [email, new Date().toISOString()]);
+      await this.query('INSERT INTO newsletter (id, email, created_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [uuid(), email, new Date().toISOString()]);
     } catch {}
     return { success: true, message: 'Subscribed! Use code WALTIER10 for 10% OFF.' };
   }
@@ -550,9 +553,9 @@ export class PgStorage implements Storage {
 
   async updateSettings(key: string, value: unknown) {
     await this.query(
-      `INSERT INTO settings (key, value) VALUES ($1, $2)
+      `INSERT INTO settings (id, key, value) VALUES ($1, $2, $3)
        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
-      [key, JSON.stringify(value)]
+      [uuid(), key, JSON.stringify(value)]
     );
   }
 
@@ -568,7 +571,7 @@ export class PgStorage implements Storage {
   /* ====================== Product CRUD (PgStorage) ====================== */
 
   async createProduct(product: Omit<Product, 'id'>) {
-    const id = 'wlt_' + Math.random().toString(36).substring(2, 10);
+    const id = uuid();
     const now = new Date().toISOString();
     await this.query(
       `INSERT INTO products
@@ -789,7 +792,7 @@ export class PgStorage implements Storage {
 
   async updateUserPassword(userId: string, hashedPassword: string) {
     const { rows } = await this.query(
-      'UPDATE users SET password = $1 WHERE id = $2 RETURNING *',
+      'UPDATE users SET password_hash = $1 WHERE id = $2 RETURNING *',
       [hashedPassword, userId]
     );
     return rows[0] ? rowToUser(rows[0]) : null;
@@ -912,7 +915,7 @@ export class PgStorage implements Storage {
       const adminPw = await bcrypt.hash('admin123', 10);
       const customerPw = await bcrypt.hash('customer123', 10);
       await this.query(
-        `INSERT INTO users (id, name, email, password, role, phone, addresses, created_at)
+        `INSERT INTO users (id, full_name, email, password_hash, role, phone, addresses, created_at)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8), ($9,$10,$11,$12,$13,$14,$15,$16)`,
         [
           'uid_admin_001', 'WALTIER Studio Admin', 'admin@waltier.in', adminPw, 'admin',
@@ -1120,9 +1123,8 @@ export class FileStorage implements Storage {
   }
 
   async createOrder(order: Omit<Order, 'id' | 'orderNumber' | 'createdAt'> & { paymentMethod?: string }) {
-    const numRand = Math.floor(100000 + Math.random() * 900000);
-    const id = `WLT-${numRand}`;
-    const orderNumber = `WLT-${numRand}`;
+    const id = uuid();
+    const orderNumber = `WLT-${Math.floor(100000 + Math.random() * 900000)}`;
     const now = new Date().toISOString();
     const paymentMethod: Order['paymentMethod'] = order.paymentMethod || 'razorpay';
     const orderStatus: Order['orderStatus'] = paymentMethod === 'cod' ? 'Processing' : 'Printing & Packed';
@@ -1215,7 +1217,7 @@ export class FileStorage implements Storage {
   }
 
   async createProduct(product: Omit<Product, 'id'>) {
-    const id = 'wlt_' + Math.random().toString(36).substring(2, 10);
+    const id = uuid();
     const newProduct: Product = { ...product, id };
     fileDb.products.push(newProduct);
     persistFile();
