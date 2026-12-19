@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Order } from '../types';
+import { CartItem, Order } from '../types';
 import {
   MapPin, Package, LogOut, ShieldCheck, ArrowRight, Download,
-  Plus, Trash2, Edit3, CheckCircle, Loader2, X,
+  Plus, Trash2, Edit3, CheckCircle, Loader2, X, RotateCw,
 } from 'lucide-react';
 import { useToast } from '../components/Toast';
 import {
   apiGetInvoice, apiGetAddresses, apiAddAddress, apiUpdateAddress,
-  apiDeleteAddress, apiSetDefaultAddress, apiCancelOrder,
+  apiDeleteAddress, apiSetDefaultAddress, apiCancelOrder, apiSyncCart,
 } from '../lib/api';
 
 interface AccountViewProps {
@@ -15,6 +15,7 @@ interface AccountViewProps {
   onLogout: () => void;
   orders: Order[];
   setCurrentView: (view: string) => void;
+  setCart: (items: CartItem[]) => void;
 }
 
 export const AccountView: React.FC<AccountViewProps> = ({
@@ -22,6 +23,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
   onLogout,
   orders,
   setCurrentView,
+  setCart,
 }) => {
   const { toast, success, error } = useToast();
   const [dlOrderId, setDlOrderId] = useState<string | null>(null);
@@ -125,6 +127,16 @@ export const AccountView: React.FC<AccountViewProps> = ({
       }
     } catch (err: any) {
       toast('Cancel failed', { type: 'error', description: err?.message });
+    }
+  };
+
+  const handleReorder = async (order: Order) => {
+    try {
+      const synced = await apiSyncCart(order.items);
+      setCart(synced);
+      setCurrentView('checkout');
+    } catch (err: any) {
+      toast('Reorder failed', { type: 'error', description: err?.message });
     }
   };
 
@@ -441,6 +453,15 @@ export const AccountView: React.FC<AccountViewProps> = ({
                       >
                         Track Shipment <ArrowRight className="w-3.5 h-3.5" />
                       </button>
+                      {o.orderStatus !== 'Cancelled' && (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); handleReorder(o); }}
+                          className="text-xs text-[#FF5368] hover:text-[#FF1838] flex items-center gap-1 font-semibold cursor-pointer"
+                        >
+                          <RotateCw className="w-3.5 h-3.5" /> Reorder
+                        </button>
+                      )}
                       {cancelableStatuses.includes(o.orderStatus as Order['orderStatus']) && (
                         <button
                           type="button"

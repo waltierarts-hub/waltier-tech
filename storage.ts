@@ -2,7 +2,10 @@ import path from 'path';
 import fs from 'fs';
 import bcrypt from 'bcryptjs';
 import { Pool } from 'pg';
+import dotenv from 'dotenv';
 import { SAMPLE_PRODUCTS, SAMPLE_REVIEWS, SAMPLE_COUPONS } from './src/data/mockData';
+
+dotenv.config();
 
 const DATABASE_URL = process.env.DATABASE_URL;
 
@@ -1038,7 +1041,7 @@ export class FileStorage implements Storage {
     const id = 'uid_' + Math.random().toString(36).substring(2, 10);
     const hashed = await bcrypt.hash(user.password, 10);
     const newUser: DbUser = {
-      ...user, password: hashed, role: user.role, phone: user.phone, addresses: user.addresses,
+      ...user, id, password: hashed, role: user.role, phone: user.phone, addresses: user.addresses,
       createdAt: new Date().toISOString(),
     };
     fileDb.users.push(newUser);

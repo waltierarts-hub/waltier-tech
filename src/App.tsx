@@ -467,6 +467,7 @@ export default function App() {
             }}
             orders={orders}
             setCurrentView={navigate}
+            setCart={setCart}
           />
         )}
 

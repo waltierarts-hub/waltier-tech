@@ -46,8 +46,168 @@
       "password": "$2b$10$bIWhVMafNVEZfogwCFQbdO/V1etbwVp.UOpOuGy9WaWabHZkfsBxi",
       "role": "customer",
       "phone": "",
-      "addresses": [],
+      "addresses": [
+        {
+          "id": "addr_1797608129635_pv6zs6",
+          "street": "Test House",
+          "city": "Bengaluru",
+          "state": "Karnataka",
+          "pincode": "560001",
+          "country": "India",
+          "isDefault": true
+        }
+      ],
       "createdAt": "2026-12-13T16:58:55.053Z"
+    },
+    {
+      "name": "E2E Test",
+      "email": "e2e_1797593378@example.com",
+      "password": "$2b$10$TC0J8GXgnuQwOs5Tn4dXOOf9v1Yu1m2qlayD0cBqXxagL7Lq/BenC",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-12-18T11:29:38.748Z"
+    },
+    {
+      "name": "Test Customer",
+      "email": "smoketest@example.com",
+      "password": "$2b$10$BUdRH.VqJ/wEuUqfecaoFexZn76PzJxHKwdzOg3onHzOchNWE5Qne",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-12-18T15:35:01.446Z"
+    },
+    {
+      "name": "RawTest",
+      "email": "rawtest@example.com",
+      "password": "$2b$10$IoY0h8I4muGGQmwIwkFNx.vbTYyREfrDmzjuUh7v.J6V2GqOORYxW",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-12-18T15:44:45.743Z"
+    },
+    {
+      "name": "RestartTest",
+      "email": "restart@example.com",
+      "password": "$2b$10$jK51nFrSHJ7Sl2gBWR.xjeqxPP2hvdjy3C1MpGZ2wrdICJbP8RhOe",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-12-18T15:45:45.541Z"
+    },
+    {
+      "name": "Probe",
+      "email": "probe1797609040@example.com",
+      "password": "$2b$10$t7YtP6HmsO.7PCvZmngXOeDABMkaOdaZOYLBBLEUPvI41TG1X0Nce",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-12-18T15:50:40.365Z"
+    },
+    {
+      "name": "Probe2",
+      "email": "probe21797609570@example.com",
+      "password": "$2b$10$H7MpVmNqVZemZw26DjGXfO0.wIHvNh1wYBPXp6SYTiE1Mw/PX.tkK",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-12-18T15:59:31.376Z"
+    },
+    {
+      "name": "Debug",
+      "email": "debug1797609749@example.com",
+      "password": "$2b$10$h1bDuc33IjW4SbU/gOu0kuG1qg7.f3hYYDvlUNiw9zXM/b6R1R.DG",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-12-18T16:02:30.222Z"
+    },
+    {
+      "name": "Fixed",
+      "email": "fixed1797609862@example.com",
+      "password": "$2b$10$peQylKw0/zxWez1VLSOyIe0yNbQGwllfSXe5To3JrJP0Kic5MQcHW",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-12-18T16:04:22.447Z"
+    },
+    {
+      "name": "X",
+      "email": "x@y.com",
+      "password": "$2b$10$e3wXjVI89/f7ctyC9MJmyOCS9IBq/9i6KNu7Te802dEXXN01GOkuu",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-12-18T16:04:50.634Z"
+    },
+    {
+      "name": "X",
+      "email": "x@y.com",
+      "password": "$2b$10$Qy5Rb03qCRDLr0IxHf.AJuEEcNQyzAHyBoqb33yoq/4E4xctAL1vy",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-12-18T16:06:20.887Z"
+    },
+    {
+      "name": "SmokeTest",
+      "email": "smoke1797610692@example.com",
+      "password": "$2b$10$lUGHhM8GzVfqjBBW.pzPxeZsNMilKjXmQBAycPp8MfVH5m6wWZuO.",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "id": "uid_clq5ns8b",
+      "createdAt": "2026-12-18T16:18:12.835Z"
+    },
+    {
+      "name": "SmokeTest",
+      "email": "smoke1797610706@example.com",
+      "password": "$2b$10$eh6oMWoamDoHqAcZJfE8teRcnuS.FxjEhCN5buC9njT5jwy1iyb36",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "id": "uid_tm1r7f0l",
+      "createdAt": "2026-12-18T16:18:27.204Z"
+    },
+    {
+      "name": "FlowTest",
+      "email": "flow1797610740@example.com",
+      "password": "$2b$10$Ie6/7.X1wZiB9nDwzsCVquTE0c4WgHL4unY1Uo9loD60QTah2Dc7q",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "id": "uid_st8n646w",
+      "createdAt": "2026-12-18T16:19:00.302Z"
+    },
+    {
+      "name": "FlowTest2",
+      "email": "flow21797610849@example.com",
+      "password": "$2b$10$wYeMEiSnZR92qe25/O5JyOhaZTBkXBbKKzfj65GQ3XCtGYSnsjpI.",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "id": "uid_8h370b4t",
+      "createdAt": "2026-12-18T16:20:49.320Z"
+    },
+    {
+      "name": "FlowTest3",
+      "email": "flow31797610862@example.com",
+      "password": "$2b$10$Bo8FbQPe42cmo7Y7afZ/O.Kj.g3iRIatGv9mgBE5BqmvAV4QXBVFe",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "id": "uid_xu9np1q2",
+      "createdAt": "2026-12-18T16:21:02.913Z"
+    },
+    {
+      "name": "Final",
+      "email": "flowfinal1797610885@example.com",
+      "password": "$2b$10$/QAq3G3y/hr1yTqLPi1XHOO97t/Yk/Q8GsGztTRGm/O7d7KxUd.a6",
+      "role": "customer",
+      "phone": "",
+      "addresses": [],
+      "id": "uid_atdze41d",
+      "createdAt": "2026-12-18T16:21:25.851Z"
     }
   ],
   "products": [
@@ -72,7 +232,7 @@
         "Crush-Proof Hard Spiral Tube"
       ],
       "inStock": true,
-      "stockQuantity": 30,
+      "stockQuantity": 25,
       "isBestseller": true,
       "isFeatured": true,
       "tags": [
@@ -160,7 +320,7 @@
         "Shiprocket Protected Tube"
       ],
       "inStock": true,
-      "stockQuantity": 30,
+      "stockQuantity": 29,
       "isBestseller": true,
       "isFeatured": true,
       "tags": [
@@ -2093,7 +2253,217 @@
       "description": "15% OFF on orders above ₹499"
     }
   ],
-  "orders": [],
+  "orders": [
+    {
+      "id": "WLT-824192",
+      "orderNumber": "WLT-824192",
+      "userId": "uid_admin_001",
+      "customerName": "E2E",
+      "email": "e2e_test@example.com",
+      "phone": "+91 99999 99999",
+      "address": {
+        "street": "42 Test",
+        "city": "Bengaluru",
+        "state": "KA",
+        "pincode": "560038",
+        "country": "India"
+      },
+      "items": [
+        {
+          "productId": "wlt-01",
+          "name": "Crimson Ronin",
+          "image": "x.jpg",
+          "price": 199,
+          "size": "A4",
+          "finish": "matte",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 199,
+      "discount": 0,
+      "shippingCharge": 0,
+      "total": 199,
+      "paymentMethod": "cod",
+      "paymentId": "pay_wlt_tzrgfdua",
+      "orderStatus": "Processing",
+      "shiprocketAwb": "SRWLT21461714",
+      "createdAt": "2026-12-18T11:33:44.457Z"
+    },
+    {
+      "id": "WLT-359377",
+      "orderNumber": "WLT-359377",
+      "customerName": "Test Customer",
+      "email": "smoketest@example.com",
+      "phone": "+91 99999 99999",
+      "address": {
+        "street": "Test House",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560001",
+        "country": "India"
+      },
+      "items": [
+        {
+          "cartItemId": "wlt-01_A3_Museum Matte Laminate_none",
+          "productId": "wlt-01",
+          "name": "wlt-01 Crimson Eclipse Ronin � Flame Katana Edition",
+          "image": "",
+          "size": "A3",
+          "finish": "Museum Matte Laminate",
+          "frame": "none",
+          "price": 199,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 199,
+      "discount": 0,
+      "shippingCharge": 0,
+      "total": 199,
+      "paymentMethod": "cod",
+      "paymentId": "pay_wlt_mtzpsuns",
+      "orderStatus": "Processing",
+      "shiprocketAwb": "SRWLT31820744",
+      "createdAt": "2026-12-18T15:35:53.016Z"
+    },
+    {
+      "id": "WLT-115448",
+      "orderNumber": "WLT-115448",
+      "customerName": "Test Customer",
+      "email": "smoketest@example.com",
+      "phone": "+91 99999 99999",
+      "address": {
+        "street": "Test House",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560001",
+        "country": "India"
+      },
+      "items": [
+        {
+          "cartItemId": "wlt-02_A3_Museum Matte Laminate_none",
+          "productId": "wlt-02",
+          "name": "wlt-02 Astral Void Sorcerer",
+          "image": "",
+          "size": "A3",
+          "finish": "Museum Matte Laminate",
+          "frame": "none",
+          "price": 199,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 199,
+      "discount": 0,
+      "shippingCharge": 0,
+      "total": 199,
+      "paymentMethod": "cod",
+      "paymentId": "pay_wlt_pa4tipap",
+      "orderStatus": "Processing",
+      "shiprocketAwb": "SRWLT17529718",
+      "createdAt": "2026-12-18T15:38:42.962Z"
+    },
+    {
+      "id": "WLT-483321",
+      "orderNumber": "WLT-483321",
+      "userId": "uid_st8n646w",
+      "customerName": "FlowTest",
+      "email": "flow1797610740@example.com",
+      "phone": "",
+      "address": {
+        "street": "",
+        "city": "",
+        "state": "",
+        "pincode": "",
+        "country": "India"
+      },
+      "items": [
+        {
+          "productId": "wlt-01",
+          "quantity": 1,
+          "name": "Crimson Eclipse Ronin",
+          "image": "",
+          "price": 199,
+          "size": "A3",
+          "finish": "Museum Matte Laminate"
+        }
+      ],
+      "subtotal": 199,
+      "discount": 0,
+      "shippingCharge": 0,
+      "total": 199,
+      "paymentMethod": "cod",
+      "paymentId": "pay_wlt_fwuojy7w",
+      "orderStatus": "Processing",
+      "shiprocketAwb": "SRWLT19332649",
+      "createdAt": "2026-12-18T16:19:00.626Z"
+    },
+    {
+      "id": "WLT-776838",
+      "orderNumber": "WLT-776838",
+      "userId": "uid_atdze41d",
+      "customerName": "Final",
+      "email": "flowfinal1797610885@example.com",
+      "phone": "",
+      "address": {
+        "street": "",
+        "city": "",
+        "state": "",
+        "pincode": "",
+        "country": "India"
+      },
+      "items": [
+        {
+          "productId": "wlt-01",
+          "quantity": 1,
+          "name": "X",
+          "image": "",
+          "price": 199,
+          "size": "A3",
+          "finish": "M"
+        }
+      ],
+      "subtotal": 199,
+      "discount": 0,
+      "shippingCharge": 0,
+      "total": 199,
+      "paymentMethod": "cod",
+      "paymentId": "pay_wlt_l8x5fuft",
+      "orderStatus": "Delivered",
+      "shiprocketAwb": "SRWLT10279822",
+      "createdAt": "2026-12-18T16:21:26.155Z"
+    },
+    {
+      "id": "WLT-712917",
+      "orderNumber": "WLT-712917",
+      "userId": "uid_customer_001",
+      "customerName": "Aarav Example",
+      "email": "aarav@example.com",
+      "phone": "9999999999",
+      "address": {
+        "street": "MG Road",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560001",
+        "country": "India"
+      },
+      "items": [
+        {
+          "productId": "wlt-01",
+          "name": "Crimson Eclipse Ronin � Flame Katana Edition",
+          "quantity": 1,
+          "price": 199
+        }
+      ],
+      "subtotal": 199,
+      "discount": 0,
+      "shippingCharge": 49,
+      "total": 248,
+      "paymentMethod": "COD",
+      "paymentId": "pay_wlt_lhrgwdm6",
+      "orderStatus": "Dispatched",
+      "shiprocketAwb": "SRWLT15588213",
+      "createdAt": "2026-12-19T11:37:45.027Z"
+    }
+  ],
   "cart": {
     "uid_ubuhbh8s": {
       "items": []
@@ -2131,10 +2501,88 @@
           "quantity": 1
         }
       ]
+    },
+    "uid_mj5vnh2s": {
+      "items": []
+    },
+    "uid_admin_001": {
+      "items": [
+        {
+          "cartItemId": "ci_1",
+          "productId": "wlt-01",
+          "name": "Crimson Ronin",
+          "image": "x.jpg",
+          "price": 199,
+          "size": "A4",
+          "finish": "matte",
+          "quantity": 1
+        }
+      ]
+    },
+    "uid_xutghvz6": {
+      "items": []
+    },
+    "uid_yr4i58y2": {
+      "items": []
+    },
+    "uid_1vczbre0": {
+      "items": []
+    },
+    "uid_j545by7o": {
+      "items": []
+    },
+    "uid_y49g5065": {
+      "items": []
+    },
+    "uid_asefrsyb": {
+      "items": []
+    },
+    "uid_kwazquo9": {
+      "items": []
+    },
+    "uid_yq4vdz66": {
+      "items": []
+    },
+    "uid_ywfpcndl": {
+      "items": []
+    },
+    "uid_clq5ns8b": {
+      "items": []
+    },
+    "uid_tm1r7f0l": {
+      "items": []
+    },
+    "uid_st8n646w": {
+      "items": []
+    },
+    "uid_8h370b4t": {
+      "items": []
+    },
+    "uid_xu9np1q2": {
+      "items": []
+    },
+    "uid_atdze41d": {
+      "items": []
     }
   },
   "wishlist": {
-    "uid_ubuhbh8s": []
+    "uid_ubuhbh8s": [],
+    "uid_mj5vnh2s": [],
+    "uid_xutghvz6": [],
+    "uid_yr4i58y2": [],
+    "uid_1vczbre0": [],
+    "uid_j545by7o": [],
+    "uid_y49g5065": [],
+    "uid_asefrsyb": [],
+    "uid_kwazquo9": [],
+    "uid_yq4vdz66": [],
+    "uid_ywfpcndl": [],
+    "uid_clq5ns8b": [],
+    "uid_tm1r7f0l": [],
+    "uid_st8n646w": [],
+    "uid_8h370b4t": [],
+    "uid_xu9np1q2": [],
+    "uid_atdze41d": []
   },
   "newsletter": [],
   "settings": {
@@ -2144,6 +2592,68 @@
     {
       "token": "f055e68bd10b7252af39b74cb518232fb172ae661753c271b8548afaa22f8a24",
       "expiresAt": "2026-12-13T17:13:55.083Z"
+    },
+    {
+      "token": "62aefe9105147fe8d84416bf4f784c6136808bd27b87939ac0f60a926967d228",
+      "expiresAt": "2026-12-18T11:44:38.768Z"
+    },
+    {
+      "token": "fb7138941be2174430f4607e62e03a168f0a5fec1f24c425d5b7b8fc1271afe1",
+      "expiresAt": "2026-12-18T15:50:01.477Z"
+    },
+    {
+      "token": "fc3287c6c27132914e30a0bfca372e1fb8dc63698bc5ec9e929ef63c29c6cd76",
+      "expiresAt": "2026-12-18T15:59:45.764Z"
+    },
+    {
+      "token": "cf9c5839ffa314fae8654870d5fc715956b3c4bee51fce3f15b28bac3873cc74",
+      "expiresAt": "2026-12-18T16:00:45.545Z"
+    },
+    {
+      "token": "1ac8e09cceec9b26bf8ba0cba1face012d7cdf706d8929fefa15d105f778c639",
+      "expiresAt": "2026-12-18T16:05:40.369Z"
+    },
+    {
+      "token": "59c2f15ad250333fe3a72015086818351afc22da5bc0e907c252eb371d97bb31",
+      "expiresAt": "2026-12-18T16:14:31.402Z"
+    },
+    {
+      "token": "fe2e0cdc791b319be0b580c4e61224c03d89b489e3580fb15eafe2743c736384",
+      "expiresAt": "2026-12-18T16:17:30.248Z"
+    },
+    {
+      "token": "c7d677dd400347490f26a10ef0513a42647f9b3538efb739ec518d0947bfe4af",
+      "expiresAt": "2026-12-18T16:19:22.471Z"
+    },
+    {
+      "userId": "uid_clq5ns8b",
+      "token": "a3c682c33d0d6fade1849012fc4f57d843e4481c5d7ad334e4dd1d8392019341",
+      "expiresAt": "2026-12-18T16:33:12.860Z"
+    },
+    {
+      "userId": "uid_tm1r7f0l",
+      "token": "40ea114f357154a9bca2461e3c6168d4acdd7a56f5740056f43c64426393ba06",
+      "expiresAt": "2026-12-18T16:33:27.210Z"
+    },
+    {
+      "userId": "uid_st8n646w",
+      "token": "f869f8b23ba5198b52c05a1a185685121dfb7d31aade325ecf147899c68766be",
+      "expiresAt": "2026-12-18T16:34:00.307Z"
+    },
+    {
+      "userId": "uid_8h370b4t",
+      "token": "3141f18cd36a563ead0245fcf9a5195c6948d554c610d3477ddc6c0fcab6de4a",
+      "expiresAt": "2026-12-18T16:35:49.324Z"
+    },
+    {
+      "userId": "uid_xu9np1q2",
+      "token": "e3ca87cd86051fc19f006421517a819a77cf9f320b8671137a9d655170955e7e",
+      "expiresAt": "2026-12-18T16:36:02.917Z"
+    },
+    {
+      "userId": "uid_atdze41d",
+      "token": "1cba3114f6bc813b66ba032caeaeba8189c474c14fcb62d98339b95b43cbc6df",
+      "expiresAt": "2026-12-18T16:36:25.855Z"
     }
   ],
   "passwordResetTokens": [],

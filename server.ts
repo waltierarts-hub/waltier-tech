@@ -51,7 +51,6 @@ process.on('unhandledRejection', (reason: any) => {
 
 process.on('uncaughtException', (err: any) => {
   console.error('[uncaughtException]', err?.stack || err);
-  process.exit(1);
 });
 
 app.use(express.json({ limit: '20mb', verify: (_req, _res, buf) => { (_req as any).rawBody = buf; } }));
@@ -112,6 +111,19 @@ const generalLimiter = rateLimit({
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 app.use('/api/', generalLimiter);
+
+const writeLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  message: { success: false, error: 'Too many requests, please slow down' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+app.use('/api/coupons/validate', writeLimiter);
+app.use('/api/newsletter', writeLimiter);
+app.use('/api/razorpay/create-order', writeLimiter);
+app.use('/api/shipping/check-pincode', writeLimiter);
 
 /* ========================================================================
    Initialize DB (PostgreSQL tables + seed, or no-op for file mode)
@@ -491,21 +503,32 @@ app.post('/api/orders', authMiddleware, [
     const { orderDetails, paymentMethod } = req.body;
     const items: any[] = orderDetails.items || [];
 
-    // Stock validation: ensure every item has sufficient stock before creating order
+    // Validate every product exists before touching stock.
     for (const item of items) {
       if (!item.productId) continue;
       const product = await storage.getProduct(item.productId);
       if (!product) {
         return res.status(400).json({ success: false, error: `Product not found: ${item.name || item.productId}` });
       }
-      const needed = Number(item.quantity || 1);
-      const available = product.stockQuantity ?? 0;
-      if (available < needed) {
-        return res.status(400).json({
-          success: false,
-          error: `Insufficient stock for "${product.name}". Only ${available} left.`,
-        });
+    }
+
+    // Decrement stock first (atomic per item). Track successes for rollback.
+    const decremented: { productId: string; quantity: number }[] = [];
+    const shortItems: string[] = [];
+    for (const item of items) {
+      if (!item.productId) continue;
+      const ok = await storage.decrementStock(item.productId, Number(item.quantity || 1));
+      if (ok) {
+        decremented.push({ productId: item.productId, quantity: Number(item.quantity || 1) });
+      } else {
+        const product = await storage.getProduct(item.productId);
+        shortItems.push(product ? `Insufficient stock for "${product.name}"` : `Product not found: ${item.productId}`);
       }
+    }
+    if (shortItems.length > 0) {
+      // Roll back stock for items that already decremented.
+      await Promise.all(decremented.map((d) => storage.incrementStock(d.productId, d.quantity)));
+      return res.status(400).json({ success: false, error: shortItems.join(', ') });
     }
 
     const order = await storage.createOrder({
@@ -523,21 +546,10 @@ app.post('/api/orders', authMiddleware, [
       orderStatus: paymentMethod === 'cod' ? 'Processing' : 'Printing & Packed',
     });
 
-    // Decrement stock for each ordered item; if any item is short, cancel the order and reject
-    const decrementResults = await Promise.all(items.map(async (item) => {
-      if (!item.productId) return { ok: true, name: item.name || item.productId };
-      const ok = await storage.decrementStock(item.productId, Number(item.quantity || 1));
-      return { ok, name: item.name || item.productId };
-    }));
-    const shortItems = decrementResults.filter((r) => !r.ok);
-    if (shortItems.length > 0) {
-      try {
-        await storage.updateOrderStatus(order.id, 'Cancelled');
-      } catch {}
-      return res.status(400).json({
-        success: false,
-        error: `Insufficient stock for: ${shortItems.map((r) => r.name).join(', ')}`,
-      });
+    if (!order) {
+      // Order creation failed after stock decremented — restore stock.
+      await Promise.all(decremented.map((d) => storage.incrementStock(d.productId, d.quantity)));
+      return res.status(500).json({ success: false, error: 'Failed to create order' });
     }
 
     // Shiprocket integration (if configured) + email confirmation (non-blocking)
@@ -1043,7 +1055,7 @@ app.post('/api/newsletter', [
 /* ========================================================================
    Razorpay (server-side, existing behaviour preserved)
    ======================================================================== */
-app.post('/api/razorpay/create-order', async (_req: any, res: any) => {
+app.post('/api/razorpay/create-order', authMiddleware, async (_req: any, res: any) => {
   try {
     const { amount, currency = 'INR', receipt } = _req.body;
     if (!amount || typeof amount !== 'number' || amount <= 0) {
@@ -1096,8 +1108,11 @@ app.post('/api/razorpay/verify', authMiddleware, async (req: any, res: any) => {
       return res.status(400).json({ success: false, error: 'Invalid order payload' });
     }
 
-    // Real Razorpay signature verification when keys are configured
-    if (RAZORPAY_ENABLED && razorpay_order_id && razorpay_payment_id && razorpay_signature) {
+    // Real Razorpay signature verification when keys are configured — mandatory.
+    if (RAZORPAY_ENABLED) {
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return res.status(400).json({ success: false, error: 'Razorpay verification fields required' });
+      }
       const expected = crypto
         .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET!)
         .update(`${razorpay_order_id}|${razorpay_payment_id}`)
@@ -1136,21 +1151,25 @@ app.post('/api/razorpay/verify', authMiddleware, async (req: any, res: any) => {
     };
     const created = await storage.createOrder(newOrder);
 
-    // Decrement stock for each ordered item; if any item is short, cancel the order and reject
-    const decrementResults = await Promise.all((orderDetails.items || []).map(async (item: any) => {
-      if (!item.productId) return { ok: true, name: item.name || item.productId };
+    // Decrement stock first; roll back and reject on any short item.
+    const decremented: { productId: string; quantity: number }[] = [];
+    const shortItems: string[] = [];
+    for (const item of (orderDetails.items || [])) {
+      if (!item.productId) continue;
       const ok = await storage.decrementStock(item.productId, Number(item.quantity || 1));
-      return { ok, name: item.name || item.productId };
-    }));
-    const shortItems = decrementResults.filter((r) => !r.ok);
+      if (ok) {
+        decremented.push({ productId: item.productId, quantity: Number(item.quantity || 1) });
+      } else {
+        const product: any = await storage.getProduct(item.productId);
+        shortItems.push(product ? `Insufficient stock for "${product.name}"` : `Product not found: ${item.productId}`);
+      }
+    }
     if (shortItems.length > 0) {
+      await Promise.all(decremented.map((d) => storage.incrementStock(d.productId, d.quantity)));
       try {
         await storage.updateOrderStatus(created.id, 'Cancelled');
       } catch {}
-      return res.status(400).json({
-        success: false,
-        error: `Insufficient stock for: ${shortItems.map((r) => r.name).join(', ')}`,
-      });
+      return res.status(400).json({ success: false, error: shortItems.join(', ') });
     }
 
     // Shiprocket + email (non-blocking, best-effort)
@@ -1267,7 +1286,7 @@ app.post('/api/shipping/check-pincode', (_req: any, res: any) => {
 /* ========================================================================
    Custom upload
    ======================================================================== */
-app.post('/api/custom-upload', upload.single('artwork'), async (_req: any, res: any) => {
+app.post('/api/custom-upload', authMiddleware, upload.single('artwork'), async (_req: any, res: any) => {
   try {
     const file = _req.file;
     const { imageData } = _req.body;
